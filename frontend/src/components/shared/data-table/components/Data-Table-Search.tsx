@@ -41,6 +41,12 @@ export default function DataTableSearch({ search, pagination }: Props) {
   const debouncedSearch = useDebounce(inputValue, 600);
 
   useEffect(() => {
+    if (!search.searchKey && !search.searchColumn) {
+      setInputValue("");
+    }
+  }, [search.searchKey, search.searchColumn]);
+
+  useEffect(() => {
     if (debouncedSearch === search.searchKey) {
       return;
     }
