@@ -116,7 +116,6 @@ export default function IncomeDataTable<TData extends RowData>({
     <div className="flex min-h-0 flex-1 flex-col gap-6">
       <div className="flex shrink-0 flex-wrap items-center gap-3">
         <DataTableSearch
-          key={search.searchKey}
           search={search}
           pagination={{
             setPagination: pagination.setPagination,
