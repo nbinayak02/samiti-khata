@@ -15,6 +15,9 @@ import useGetExpenses from "../hooks/useGetExpenses";
 import AddExpenseBillSheet from "../components/Add-Expense-Bill-Sheet";
 import { expenseDataTableColumns } from "../components/Expense-Columns";
 import ExpenseDataTable from "../components/Expense-Data-Table";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import ExpenseExportDialog from "../components/Expense-Export-Dialog";
 
 const BS_DATE_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[02])$/;
 
@@ -27,6 +30,7 @@ function toIsoDate(date: string): string | undefined {
 }
 
 export default function ExpensePage() {
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: 25,
@@ -73,8 +77,29 @@ export default function ExpensePage() {
           title="Expense"
           description="Manage organization expense."
         />
-        <AddExpenseBillSheet />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setIsExportDialogOpen(true)}>
+            <Download />
+            Export Excel
+          </Button>
+          <AddExpenseBillSheet />
+        </div>
       </PageHeader>
+      <ExpenseExportDialog
+        open={isExportDialogOpen}
+        onOpenChange={setIsExportDialogOpen}
+        query={{
+          pageIndex: pagination.pageIndex + 1,
+          pageSize: pagination.pageSize,
+          sortDir: sortDirection ?? "desc",
+          searchKey,
+          searchColumn,
+          committeeId: committeeId ?? "",
+          categoryId: categoryId ?? "",
+          fromDate: toIsoDate(debouncedFromDate),
+          toDate: toIsoDate(debouncedToDate),
+        }}
+      />
       <PageSection className="flex min-h-0 flex-1 flex-col">
         <ExpenseDataTable
           data={expenseResponse?.data}
