@@ -23,6 +23,16 @@ import DeleteExpenseAlertDialog from "./Delete-Expense-Alert-Dialog";
 import UpdateExpenseBillSheet from "./Update-Expense-Bill-Sheet";
 import { Input } from "@/components/ui/input";
 import { FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { SlidersHorizontal } from "lucide-react";
 
 const BS_DATE_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[02])$/;
 
@@ -77,6 +87,7 @@ export default function ExpenseDataTable<TData extends RowData>({
   setToDate,
 }: Props<TData>) {
   const [clickedRowId, setClickedRowId] = useState<number | null>(null);
+  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [openDialog, setOpenDialog] = useState<"delete" | "update" | null>(
     null,
   );
@@ -114,6 +125,7 @@ export default function ExpenseDataTable<TData extends RowData>({
     setFromDate("");
     setToDate("");
     pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
+    setFilterPanelOpen(false);
   };
 
   const handleDateChange = (
@@ -124,70 +136,117 @@ export default function ExpenseDataTable<TData extends RowData>({
     pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
   };
 
+  const handleCommitteeChange: Dispatch<SetStateAction<string | null>> = (
+    value,
+  ) => {
+    setCommitteeId(value);
+    pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
+  };
+
+  const handleCategoryChange: Dispatch<SetStateAction<string | null>> = (
+    value,
+  ) => {
+    setCategoryId(value);
+    pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
+  };
+
   return (
-    <div className="space-y-6 flex min-h-0 flex-col">
-      <div className="flex items-center gap-2">
-        <DataTableSearch
-          key={search.searchKey}
-          search={search}
-          pagination={{
-            setPagination: pagination.setPagination,
-          }}
-        />
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex shrink-0 flex-nowrap items-center gap-2">
+        <div className="min-w-0 flex-1 [&>div]:min-w-0">
+          <DataTableSearch
+            key={search.searchKey}
+            search={search}
+            pagination={{
+              setPagination: pagination.setPagination,
+            }}
+          />
+        </div>
 
-        <SelectCategoryFilter
-          categoryId={categoryId}
-          setCategoryId={setCategoryId}
-        />
-
-        <SelectCommitteeFilter
-          committeeId={committeeId}
-          setCommitteeId={setCommitteeId}
-        />
-
-        <DataTableSort sorting={sorting} />
-
-        <ClearFilterButton onClick={handleClearFilters} />
-      </div>
-
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="w-40">
-          <FieldLabel htmlFor="expense-from-date">From date (B.S.)</FieldLabel>
+        <div className="relative w-32 shrink-0">
           <Input
-            id="expense-from-date"
             value={fromDate}
             onChange={(event) =>
               handleDateChange(setFromDate, event.target.value)
             }
-            placeholder="YYYY-MM-DD"
+            placeholder="From B.S."
+            aria-label="From date (B.S.)"
             inputMode="numeric"
             aria-invalid={Boolean(fromDate && !BS_DATE_PATTERN.test(fromDate))}
             aria-describedby="expense-from-date-error"
           />
           {fromDate && !BS_DATE_PATTERN.test(fromDate) && (
-            <FieldError id="expense-from-date-error">
+            <FieldError
+              id="expense-from-date-error"
+              className="absolute left-0 top-full z-10 mt-1 whitespace-nowrap"
+            >
               Use YYYY-MM-DD format.
             </FieldError>
           )}
         </div>
 
-        <div className="w-40">
-          <FieldLabel htmlFor="expense-to-date">To date (B.S.)</FieldLabel>
+        <div className="relative w-32 shrink-0">
           <Input
-            id="expense-to-date"
             value={toDate}
             onChange={(event) => handleDateChange(setToDate, event.target.value)}
-            placeholder="YYYY-MM-DD"
+            placeholder="To B.S."
+            aria-label="To date (B.S.)"
             inputMode="numeric"
             aria-invalid={Boolean(toDate && !BS_DATE_PATTERN.test(toDate))}
             aria-describedby="expense-to-date-error"
           />
           {toDate && !BS_DATE_PATTERN.test(toDate) && (
-            <FieldError id="expense-to-date-error">
+            <FieldError
+              id="expense-to-date-error"
+              className="absolute left-0 top-full z-10 mt-1 whitespace-nowrap"
+            >
               Use YYYY-MM-DD format.
             </FieldError>
           )}
         </div>
+
+        <DataTableSort sorting={sorting} />
+
+        <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}>
+          <SheetTrigger
+            render={
+              <Button type="button" variant="outline" className="shrink-0">
+                <SlidersHorizontal />
+                More filters
+                {(categoryId || committeeId) && (
+                  <span className="ml-1 text-xs text-muted-foreground">
+                    {[categoryId, committeeId].filter(Boolean).length}
+                  </span>
+                )}
+              </Button>
+            }
+          />
+          <SheetContent className="w-[min(24rem,100vw)]">
+            <SheetHeader>
+              <SheetTitle>More filters</SheetTitle>
+              <SheetDescription>
+                Filter expenses by committee or category.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="space-y-4 px-4">
+              <div className="space-y-2">
+                <FieldLabel>Category</FieldLabel>
+                <SelectCategoryFilter
+                  categoryId={categoryId}
+                  setCategoryId={handleCategoryChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <FieldLabel>Committee</FieldLabel>
+                <SelectCommitteeFilter
+                  committeeId={committeeId}
+                  setCommitteeId={handleCommitteeChange}
+                />
+              </div>
+              <ClearFilterButton onClick={handleClearFilters} />
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
 
       <DataTable
@@ -195,6 +254,7 @@ export default function ExpenseDataTable<TData extends RowData>({
         table={table}
         isLoading={isLoading}
         onRowClick={handleRowClick}
+        scrollRows
       />
 
       <DataTablePagination

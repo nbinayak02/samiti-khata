@@ -75,7 +75,7 @@ export default function ExpensePage() {
         />
         <AddExpenseBillSheet />
       </PageHeader>
-      <PageSection>
+      <PageSection className="flex min-h-0 flex-1 flex-col">
         <ExpenseDataTable
           data={expenseResponse?.data}
           columns={expenseDataTableColumns}
