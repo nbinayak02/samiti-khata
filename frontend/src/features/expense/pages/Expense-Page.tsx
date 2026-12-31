@@ -9,10 +9,22 @@ import {
   PageSection,
 } from "@/components/shared/page";
 import { useState } from "react";
+import NepaliDate from "nepali-date-converter";
+import { useDebounce } from "@/hooks/use-debounce";
 import useGetExpenses from "../hooks/useGetExpenses";
 import AddExpenseBillSheet from "../components/Add-Expense-Bill-Sheet";
 import { expenseDataTableColumns } from "../components/Expense-Columns";
 import ExpenseDataTable from "../components/Expense-Data-Table";
+
+const BS_DATE_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[02])$/;
+
+function toIsoDate(date: string): string | undefined {
+  if (!BS_DATE_PATTERN.test(date)) {
+    return undefined;
+  }
+
+  return new NepaliDate(date).toJsDate().toISOString();
+}
 
 export default function ExpensePage() {
   const [pagination, setPagination] = useState({
@@ -25,6 +37,11 @@ export default function ExpensePage() {
   const [sortDirection, setSortDirection] = useState<SortDir | null>("desc");
   const [committeeId, setCommitteeId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
+  const debouncedFromDate = useDebounce(fromDate);
+  const debouncedToDate = useDebounce(toDate);
 
   const { data: expenseResponse, isPending } = useGetExpenses({
     pageIndex: pagination.pageIndex + 1,
@@ -34,6 +51,8 @@ export default function ExpensePage() {
     searchColumn,
     committeeId: committeeId ?? "",
     categoryId: categoryId ?? "",
+    fromDate: toIsoDate(debouncedFromDate),
+    toDate: toIsoDate(debouncedToDate),
   });
 
   const searchableColumns: SearchableColumn[] = [
@@ -81,6 +100,10 @@ export default function ExpensePage() {
           setCategoryId={setCategoryId}
           committeeId={committeeId}
           setCommitteeId={setCommitteeId}
+          fromDate={fromDate}
+          setFromDate={setFromDate}
+          toDate={toDate}
+          setToDate={setToDate}
         />
       </PageSection>
     </PageLayout>

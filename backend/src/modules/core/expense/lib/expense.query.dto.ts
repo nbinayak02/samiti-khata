@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { GetQueryDto } from '../../../../common/queryString.dto';
 
@@ -14,4 +14,18 @@ export class ExpenseQueryDto extends GetQueryDto {
   })
   @IsString()
   committeeId: string = '';
+
+  @ApiPropertyOptional({
+    description: 'Inclusive start date in ISO 8601 format',
+  })
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Inclusive end date in ISO 8601 format',
+  })
+  @IsOptional()
+  @IsDateString()
+  toDate?: string;
 }

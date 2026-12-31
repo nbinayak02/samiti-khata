@@ -34,6 +34,8 @@ export type IncomeQueryParams = PaginatedQueryString & {
 export type ExpenseQueryParams = PaginatedQueryString & {
   committeeId?: string | null;
   categoryId?: string | null;
+  fromDate?: string;
+  toDate?: string;
 };
 
 export type ReceiptBookQueryParams = PaginatedQueryString & {

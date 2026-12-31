@@ -21,9 +21,24 @@ export async function getExpenses({
   searchColumn = "",
   categoryId = "",
   committeeId = "",
+  fromDate,
+  toDate,
 }: ExpenseQueryParams): Promise<APIResponsePaginated<Expense[]>> {
   const response = await axiosInstance.get(
-    `/expense?pageSize=${pageSize}&pageIndex=${pageIndex}&sortDir=${sortDir}&searchKey=${searchKey}&searchColumn=${searchColumn}&categoryId=${categoryId}&committeeId=${committeeId}`,
+    "/expense",
+    {
+      params: {
+        pageSize,
+        pageIndex,
+        sortDir,
+        searchKey,
+        searchColumn,
+        categoryId,
+        committeeId,
+        fromDate,
+        toDate,
+      },
+    },
   );
   return response.data;
 }

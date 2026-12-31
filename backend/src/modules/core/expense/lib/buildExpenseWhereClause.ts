@@ -23,6 +23,13 @@ export default function buildExpenseWhereClause(
     whereClause.committeeId = Number(query.committeeId);
   }
 
+  if (query.fromDate || query.toDate) {
+    whereClause.date = {
+      ...(query.fromDate ? { gte: new Date(query.fromDate) } : {}),
+      ...(query.toDate ? { lte: new Date(query.toDate) } : {}),
+    };
+  }
+
   if (!searchColumn || !searchKey) {
     return whereClause;
   }
