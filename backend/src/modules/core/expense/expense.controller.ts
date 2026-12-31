@@ -10,16 +10,18 @@ import {
   Post,
   Put,
   Query,
+  Res,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { type UserJwtPayload } from '@shared/auth';
 import { ExpenseService } from './expense.service';
 import { ExpenseDto, UpdateExpenseDto } from './lib/expense.dto';
 import { GetUser } from '@shared/auth/decorators/getUser.decorator';
 import { RequireAdminOrOperator } from '@shared/auth/decorators/adminOrOperator.decorator';
-import { GetQueryDto } from '../../../common/queryString.dto';
 import { ExpenseQueryDto } from './lib/expense.query.dto';
 import buildExpenseWhereClause from './lib/buildExpenseWhereClause';
+import { ExpenseExportDto, ExpenseExportScope } from './lib/expense-export.dto';
 
 @Controller('expense')
 @RequireAdminOrOperator()
@@ -41,6 +43,36 @@ export class ExpenseController {
   ) {
     const whereClause = buildExpenseWhereClause(organizationId, query);
     return await this.expenseService.getExpenses(whereClause, query);
+  }
+
+  @Post('export')
+  async exportExpenses(
+    @GetUser() user: UserJwtPayload,
+    @Body() exportDto: ExpenseExportDto,
+    @Res() response: Response,
+  ) {
+    if (!user.organizationId)
+      throw new UnprocessableEntityException('Organization Id not found.');
+
+    const whereClause = buildExpenseWhereClause(user.organizationId, exportDto);
+    const workbook = await this.expenseService.exportExpenses({
+      whereClause,
+      query: exportDto,
+      userId: user.userId,
+      organizationId: user.organizationId,
+      scope: exportDto.scope,
+      password: exportDto.password,
+      paginate: exportDto.scope === ExpenseExportScope.CURRENT_PAGE,
+    });
+
+    response.set({
+      'Content-Type':
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="expense-export.xlsx"',
+      'Content-Length': workbook.length,
+    });
+
+    return response.send(workbook);
   }
 
   @Get(':id')

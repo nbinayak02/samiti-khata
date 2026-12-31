@@ -43,6 +43,18 @@ export async function getExpenses({
   return response.data;
 }
 
+export async function exportExpenses(
+  payload: ExpenseQueryParams & {
+    password: string;
+    scope: "all-matching" | "current-page";
+  },
+): Promise<Blob> {
+  const response = await axiosInstance.post("/expense/export", payload, {
+    responseType: "blob",
+  });
+  return response.data;
+}
+
 export async function getExpenseDetails(
   expenseId: number | null,
 ): Promise<Expense> {
