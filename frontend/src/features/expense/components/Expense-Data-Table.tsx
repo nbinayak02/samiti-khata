@@ -21,6 +21,10 @@ import { ClearFilterButton } from "@/components/shared/data-table/components";
 import ExpenseDetailsDialog from "./Expense-Details-Dialog";
 import DeleteExpenseAlertDialog from "./Delete-Expense-Alert-Dialog";
 import UpdateExpenseBillSheet from "./Update-Expense-Bill-Sheet";
+import { Input } from "@/components/ui/input";
+import { FieldError, FieldLabel } from "@/components/ui/field";
+
+const BS_DATE_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[02])$/;
 
 type Props<TData extends RowData> = {
   data?: TData[];
@@ -50,6 +54,10 @@ type Props<TData extends RowData> = {
   categoryId: string | null;
   setCommitteeId: Dispatch<SetStateAction<string | null>>;
   setCategoryId: Dispatch<SetStateAction<string | null>>;
+  fromDate: string;
+  setFromDate: Dispatch<SetStateAction<string>>;
+  toDate: string;
+  setToDate: Dispatch<SetStateAction<string>>;
 };
 
 export default function ExpenseDataTable<TData extends RowData>({
@@ -63,6 +71,10 @@ export default function ExpenseDataTable<TData extends RowData>({
   categoryId,
   setCommitteeId,
   setCategoryId,
+  fromDate,
+  setFromDate,
+  toDate,
+  setToDate,
 }: Props<TData>) {
   const [clickedRowId, setClickedRowId] = useState<number | null>(null);
   const [openDialog, setOpenDialog] = useState<"delete" | "update" | null>(
@@ -99,6 +111,17 @@ export default function ExpenseDataTable<TData extends RowData>({
     search.setSearchKey("");
     search.setSearchColumn("");
     sorting.setSortDirection("desc");
+    setFromDate("");
+    setToDate("");
+    pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
+  };
+
+  const handleDateChange = (
+    setDate: Dispatch<SetStateAction<string>>,
+    value: string,
+  ) => {
+    setDate(value);
+    pagination.setPagination((current) => ({ ...current, pageIndex: 0 }));
   };
 
   return (
@@ -125,6 +148,46 @@ export default function ExpenseDataTable<TData extends RowData>({
         <DataTableSort sorting={sorting} />
 
         <ClearFilterButton onClick={handleClearFilters} />
+      </div>
+
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="w-40">
+          <FieldLabel htmlFor="expense-from-date">From date (B.S.)</FieldLabel>
+          <Input
+            id="expense-from-date"
+            value={fromDate}
+            onChange={(event) =>
+              handleDateChange(setFromDate, event.target.value)
+            }
+            placeholder="YYYY-MM-DD"
+            inputMode="numeric"
+            aria-invalid={Boolean(fromDate && !BS_DATE_PATTERN.test(fromDate))}
+            aria-describedby="expense-from-date-error"
+          />
+          {fromDate && !BS_DATE_PATTERN.test(fromDate) && (
+            <FieldError id="expense-from-date-error">
+              Use YYYY-MM-DD format.
+            </FieldError>
+          )}
+        </div>
+
+        <div className="w-40">
+          <FieldLabel htmlFor="expense-to-date">To date (B.S.)</FieldLabel>
+          <Input
+            id="expense-to-date"
+            value={toDate}
+            onChange={(event) => handleDateChange(setToDate, event.target.value)}
+            placeholder="YYYY-MM-DD"
+            inputMode="numeric"
+            aria-invalid={Boolean(toDate && !BS_DATE_PATTERN.test(toDate))}
+            aria-describedby="expense-to-date-error"
+          />
+          {toDate && !BS_DATE_PATTERN.test(toDate) && (
+            <FieldError id="expense-to-date-error">
+              Use YYYY-MM-DD format.
+            </FieldError>
+          )}
+        </div>
       </div>
 
       <DataTable

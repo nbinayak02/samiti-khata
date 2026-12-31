@@ -11,10 +11,35 @@ export default function useGetExpenses({
   committeeId,
   searchColumn,
   searchKey,
+  fromDate,
+  toDate,
 }: ExpenseQueryParams) {
   return useQuery({
-    queryKey: [MODULES.EXPENSE, "page", pageIndex, pageSize, sortDir, searchKey, searchColumn, categoryId, committeeId],
-    queryFn: () => getExpenses({ pageIndex, pageSize, sortDir, searchKey, searchColumn, categoryId, committeeId }),
+    queryKey: [
+      MODULES.EXPENSE,
+      "page",
+      pageIndex,
+      pageSize,
+      sortDir,
+      searchKey,
+      searchColumn,
+      categoryId,
+      committeeId,
+      fromDate,
+      toDate,
+    ],
+    queryFn: () =>
+      getExpenses({
+        pageIndex,
+        pageSize,
+        sortDir,
+        searchKey,
+        searchColumn,
+        categoryId,
+        committeeId,
+        fromDate,
+        toDate,
+      }),
     placeholderData: keepPreviousData,
   });
 }
